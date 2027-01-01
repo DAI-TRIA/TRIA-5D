@@ -47,4 +47,10 @@ sh verify.sh
 
 [再現手順](observe/README.md) · [監査記録](observe/AUDIT.md) · [実験コード](observe/study.py) · [図の生成コード](assets/pendulums.py)
 
+## TRIA-5Dの研究を応援する
+
+TRIA-5Dの実験やLeanによる証明をさらに進めるため、任意の寄付を歓迎します。受付方法は準備が整い次第、こちらでご案内します。
+
+追試の結果や、観測の選び方がうまくいかなかった例も、[Issues](https://github.com/DAI-TRIA/TRIA-5D/issues) にお寄せいただけると助かります。
+
 DAI-TRIA · 2027年1月1日 · 外部査読前の研究プレプリント · [ライセンス](LICENSE)

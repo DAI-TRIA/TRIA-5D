@@ -51,6 +51,12 @@ sh verify.sh
 
 [Verification guide](observe/README.md) · [Benchmark](observe/study.py) · [Paired comparisons](observe/paired.py) · [Figure source](assets/pendulums.py)
 
+## Support TRIA-5D
+
+If this research has been useful to you, we welcome voluntary donations to support further experiments and Lean proofs. We’ll post donation details here when they’re ready.
+
+You can also help by sharing a reproduction result or a case where the sensor choice failed in [Issues](https://github.com/DAI-TRIA/TRIA-5D/issues).
+
 Research preprint · DAI-TRIA · 2027-01-01 · No external peer review. [License](LICENSE)
 
 Research direction by DAI-TRIA with AI assistance from ChatGPT, Gemini, MUSE and Dots.
