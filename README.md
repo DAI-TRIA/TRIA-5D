@@ -2,6 +2,13 @@
 
 **A five-dimensional ternary computer: space, time, and a rebindable fifth axis for meaning and hypotheses.**
 
+> **JEPA-style world-model core, formally verified in Lean 4.**
+> Representation-space prediction with ternary verdicts (adopt / hold / reject),
+> hypothesis generation, identifiability hold, and unit-invariant observation
+> selection — the core properties are machine-checked theorems, not just
+> experiment results. 105 Lean 4 theorems in total, no `sorry`, no custom
+> axioms, no `native_decide`.
+
 TRIA-5D extends the TRIA N6/6N architecture (a ternary comparator element,
 six of which form an octahedral 6N unit) into five dimensions:
 
