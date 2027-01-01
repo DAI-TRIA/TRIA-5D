@@ -1,5 +1,11 @@
 # TRIA-5D · What should we measure next?
 
+## Formal verification · expanded mathematical paper v1.1
+
+[English paper (PDF)](formal-verification/TRIA-5D-Formal-Verification-v1.1-EN.pdf) · [日本語論文 (PDF)](formal-verification/TRIA-5D-Formal-Verification-v1.1-JA.pdf) · [Theorem ledger](formal-verification/THEOREM-LEDGER.tsv) · [Selected mathematical reproduction ZIP](formal-verification/TRIA-5D-Formal-Verification-v1.1.zip) · [SHA-256](formal-verification/SHA256SUMS.txt)
+
+This independent 17-page-per-language paper describes typed signal/axis definitions, integer RC conservation and a restricted zero-deadband theorem, reversible finite records, chunk/index correctness, hypotheses and limits, with theorem conditions, derivations, counterexamples and a declaration ledger. The provided Lean 4.14.0 execution log records **166 Compute5D declarations** (of **259** project-wide, including 93 earlier 4D declarations). The distributed subset contains **119 mathematical-model declarations** across three modules and their matching axiom lines. These are declaration-line counts, including supporting lemmas, not claims of verified implementation coverage. Source and supplied execution evidence were checked; independent Lean re-execution in our audit environment and Rust-binary conformance remain unverified. The operational **5D Compute unit and its implementation are not distributed**. Observe v1.2 and its existing demonstration remain a separate study.
+
 **Observe v1.2** · [日本語で読む](README.ja.md) · [English paper](observe/TRIA-5D-Observe-v1.2-EN.pdf) · [日本語論文](observe/TRIA-5D-Observe-v1.2-JA.pdf) · [Lean 4 · 28 theorems](observe/Observe.lean)
 
 ![Three pendulums of length 0.5, 1 and 2 metres swing at exactly the same angle because gravity scales with length.](assets/pendulums.gif)

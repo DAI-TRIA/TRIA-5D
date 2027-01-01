@@ -1,5 +1,11 @@
 # TRIA-5D · 次に、何を測るか。
 
+## 形式検証 · 数学増補独立論文 v1.1
+
+[日本語論文（PDF）](formal-verification/TRIA-5D-Formal-Verification-v1.1-JA.pdf) · [English paper (PDF)](formal-verification/TRIA-5D-Formal-Verification-v1.1-EN.pdf) · [定理台帳](formal-verification/THEOREM-LEDGER.tsv) · [選定数学モデルの再現ZIP](formal-verification/TRIA-5D-Formal-Verification-v1.1.zip) · [SHA-256](formal-verification/SHA256SUMS.txt)
+
+日英各17頁の独立論文です。型付き信号と第5軸、整数RCの保存則と限定条件の零デッドバンド、有限記録の可逆性・チャンク索引、仮説・観測の条件付き保証を、定義・定理・証明概略・反例・台帳で説明します。提供されたLean 4.14.0実行ログは **Compute5Dの166宣言**（全体 **259宣言**、別研究4Dの93宣言を含む）を記録しています。配布再現資料は3モジュールの **119宣言の数学モデル** と該当公理ログに限定します。宣言数には補助補題があり、実装全体の検証量を意味しません。原ソースと提供実行記録を照合済みですが、監査環境でLean再実行およびRustバイナリとの同値性検証は未実施です。実用の**5D演算ユニット本体・実装コードは非公開**です。Observe v1.2と既存体験デモは別研究として維持します。
+
 **Observe v1.2** · [English](README.md) · [日本語論文](observe/TRIA-5D-Observe-v1.2-JA.pdf) · [英語論文](observe/TRIA-5D-Observe-v1.2-EN.pdf) · [Lean 4で検証した28定理](observe/Observe.lean)
 
 ![長さが異なる3本の振り子。長さに比例して重力加速度も変わるため、角度は常に一致する。](assets/pendulums.gif)
