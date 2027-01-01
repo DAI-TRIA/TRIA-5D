@@ -1,0 +1,286 @@
+@ABSTRACT
+TRIA 5D
+何を測れば、仮説を見分けられるか|What should we measure next?
+!三値判定と有界誤差の下での能動的観測選択|Ternary decisions and active observation selection under bounded error
+%cover
+同じ角度で動く3本の振り子がある。角度の記録をいくら増やしても、重力と長さの組は決まらない。そこで判定を保留し、どの量を測れば候補を減らせるかを計算する。|Three pendulums trace the same angle. No amount of angular history identifies the pair of gravity and length. We defer the decision and ask which new measurement can eliminate candidates.
+#要旨|Abstract
+費用つき能動学習 [7] を整数閉区間に適用し、保証できる候補削減数を測定費用で割って次の観測を選ぶ。TRIAの仮説軸に三値判定と矛盾検出を組み合わせ、区間探索の厳密性と真の仮説が残る条件をLean 4で証明した。25仮説の合成試験では8時点中6時点で最悪累積費用が最適決定木と一致した。平均費用は正規化した予測幅の方がわずかに低かった。|We specialize cost-sensitive active learning [7] to closed integer intervals. TRIA ranks sensors by guaranteed eliminations per cost, assigns ternary verdicts on its hypothesis axis and flags contradictions. Lean 4 checks the exact interval search and conditional retention of the true hypothesis. On 25 synthetic hypotheses, worst total cost matched the optimal tree at six of eight snapshots. Normalized spread had slightly lower mean cost.
+~DAI-TRIA   /   研究プレプリント 1.2   /   2027-01-01   /   外部査読前|DAI-TRIA   /   Research preprint 1.2   /   2027-01-01   /   Not externally peer reviewed
+@IDENTIFIABILITY
+角度が同じになる理由|Why angles alone can fail
+長さLの質量のない糸に質点をつけ、摩擦と外力を除く。鉛直下向きからの角度をθ、重力加速度をgとする。初期角度と初期角速度をそろえる。|Consider a point mass on a massless string of length L, with no friction or external drive. Let θ denote angle from the downward vertical and g gravitational acceleration. Match initial angle and angular velocity.
+!θ″ = −(g / L) sin θ          (g, L) → (kg, kL)          k > 0
+%pendulum
+>仮説;g  (m/s²);L  (m);g / L  (s⁻²)|Hypothesis;g  (m/s²);L  (m);g / L  (s⁻²)
+>A;4.9;0.5;9.8
+>B;9.8;1.0;9.8
+>C;19.6;2.0;9.8
+運動方程式が同一なので、角度、角速度、周期を追加しても3候補は分離しない。ここでは測定精度をいくら高めても不足が残る。一方、水平位置x、最下点からの高さh、接線速度vには長さが直接現れる。|The three initial-value problems coincide. Adding angular velocity or period cannot separate the candidates, even at perfect precision. Horizontal position x, height h above the lowest point and signed tangential velocity v depend directly on length.
+!x = L sin θ              h = L(1 − cos θ)              v = Lω
+~最下点では位置と高さ、折返し点では速度が情報を失う。観測の価値は測る瞬間で変わる。|At the bottom, position and height lose contrast. At a turning point, speed does. Timing changes the value of a sensor.
+@ORIGIN
+振り子から観測選択へ|From prediction to measurement
+TRIAの第5軸Sには今回は仮説IDを割り当てる。各仮説が同じ現在について異なる予測を返し、実測が届くまで全候補を残す。Sは論理的な添字であり、実装で5次元配列や並列実行を必要としない。|Here TRIA assigns hypothesis identifiers to its fifth axis S. Each hypothesis predicts a measurement for the same underlying state. All candidates remain available until evidence arrives. S is a logical index. No physical fifth dimension, five-dimensional array or parallel processor is required.
+#観測選択の再実行 [5]|Rerunning sensor selection [5]
+>観測;平均予測幅;正規化後 Q|Sensor;Mean spread;Normalized Q
+>線速度 m/s;2.0474;204.74|Velocity m/s;2.0474;204.74
+>水平位置 m;1.0557;211.14|Horizontal position m;1.0557;211.14
+>高さ m;0.8076;80.76|Height m;0.8076;80.76
+>角度・角速度・周期;0;—|Angle, rate, period;0;—
+角度だけの累積誤差は3候補ともゼロで、試作は保留した。線速度を指定して再評価すると、誤差は0、6.4281、12.8562に分かれた。|With angle alone all three accumulated errors were zero. The prototype deferred. Adding a specified velocity reading separated the errors into 0, 6.4281 and 12.8562.
+観測選択は別スクリプトで行う。生の幅では線速度が首位。丸めた幅を定数として入力する正規化試験では位置が首位となった。両試験を自動でつないだ実行ではない。共通初期条件の追試は18頁に示す。|A separate selection script favored velocity by raw spread. A normalization script used rounded spreads as constants and favored position. These were separate runs. Page 18 repeats the comparison on matched initial conditions.
+~本稿の追試は物理式から予測を与える。学習済みJEPAの表現獲得や崩壊防止は評価対象外。|The new tests use analytic forecasts. Learned JEPA representations and collapse prevention are outside scope.
+@DECISION
+保留と矛盾を分ける|Distinguishing a tie from a contradiction
+残っている仮説IDの集合をSと置く。観測oに対して仮説iが許容する測定値は閉区間I。実測yを含む仮説だけを残して、残集合Kを作る。境界の等号を含める。|Let S be the surviving set of distinct hypothesis IDs. For sensor o, hypothesis i permits readings in a closed interval I. Given a reading y, retain exactly those candidates whose intervals include it, including endpoints.
+!Iᵢ(o) = [lᵢ, uᵢ]           K(S,o,y) = { i ∈ S : lᵢ ≤ y ≤ uᵢ }
+>条件;候補の判定;動作|Condition;Verdict for i;Action
+>i ∉ K;−1　棄却;候補から外す|i ∉ K;−1   Reject;Remove i
+>i ∈ K, n(K) ≥ 2;0　保留;候補を保持|i ∈ K, n(K) ≥ 2;0   Hold;Keep i
+>i ∈ K, n(K) = 1;+1　採用;同定を終える|i ∈ K, n(K) = 1;+1   Adopt;Stop
+#候補が消えたらどうするか|What if nothing survives?
+Kが空なら全候補が棄却される。システムは矛盾を報告し、仮説集合や観測の校正を見直す。複数候補が残る保留と区別する。矛盾は集合についての診断であり、候補に対する第4の値は導入しない。|If K is empty, every candidate is rejected. The system reports inconsistency and calls for checking the candidate set or sensor calibration. This set-level diagnostic remains distinct from deferring a tie and requires no fourth candidate value.
+真の仮説が最初から含まれ、各実測がその許容範囲に入るなら、更新後も真の仮説は残る。この前提が一度でも崩れると、誤った候補が一つだけ残り得る。|If the true hypothesis starts in S and every reading lies in its allowed band, every update retains it. Violating this premise even once can leave a single incorrect candidate.
+~例　AとBが残れば両方保留。次にBだけが残ればBを採用する。どちらも消えれば再点検する。|Example: defer A and B when both survive. Adopt B if only B remains. Recheck the model if neither survives.
+@NORMALIZATION
+単位で答えが変わる問題|The unit trap
+各仮説の点予測をμとする。最大と最小の差Δは、ある2候補がどれだけ離れているかを示す。異なる単位を持つセンサー間でその数値を直接比べると、単位の取り方に選択が左右される。|Let μ denote a point prediction. The difference Δ between the largest and smallest values describes separation of two extremes. Direct numerical comparison across sensors depends on the units used.
+!Δ = max μᵢ − min μᵢ                  Q = Δ / (σ C)
+σは正のノイズ尺度、Cは同一の基準で比較する正の測定費用である。単位を μ′ = aμ+b、σ′ = aσ と変更し、費用を固定すると、a > 0 ではΔ′ = aΔなのでQは不変となる。|Here σ is a positive noise scale and C a positive cost on a common scale. Change units by μ′ = aμ+b and σ′ = aσ while holding cost fixed. For a > 0 the spread becomes aΔ, leaving Q unchanged.
+#試作で位置を選ぶ条件 [5]|When the prototype selects position [5]
+!Qₓ > Qᵥ    ⇔    (σᵥ Cᵥ) / (σₓ Cₓ) > 2.0474 / 1.0557 ≈ 1.9394
+試作では速度のσが0.01 m/s、位置は0.005 m、費用はいずれも1で、左辺は2となる。位置の費用を1.1に上げるだけで左辺は約1.818に下がり、速度が上位になる。この境界値は指定した単位での数値比である。|The prototype sets σ to 0.01 m/s for velocity and 0.005 m for position. Both cost 1, so the left side is 2. Raising the position cost to 1.1 lowers it to about 1.818 and favors velocity. The numerical threshold uses these units.
+#数値上の注意|Numerical convention
+実装は整数値の比を交差積で比較し、同点なら一覧の先頭を取る。σや費用がゼロの設定は拒否する。|Ratios are compared by integer cross products. The first listed sensor wins a tie. Zero noise scales or costs are invalid inputs.
+~σは尺度、許容幅εは誤差の上限である。標準偏差だけから有限の誤差上限を仮定してはならない。|A noise scale σ and a guaranteed radius ε play different roles. A standard deviation alone gives no hard error bound.
+@WORKED EXAMPLE
+次に測る量が変わる例|When the preferred sensor changes
+第2頁のA〜Cで sin θ = 0.6、cos θ = 0.8、ω = 1.2 rad/s とする。位置と高さはcm、速度はcm/s。費用は仮想の共通単位。説明用にε = 3σと定める。|For A–C on page 2 set sin θ = 0.6, cos θ = 0.8 and ω = 1.2 rad/s. Position and height use cm, speed uses cm/s. Costs are synthetic common units. For this example we stipulate ε = 3σ.
+>観測;予測 A, B, C;σ;C;Δ;Q|Sensor;A, B, C;σ;C;Δ;Q
+>x;30, 60, 120;1;1;90;90
+>v;60, 120, 240;6;2;180;15
+>h;10, 20, 40;2;3;30;5
+%intervals
+生の差では速度の180が最大になる。位置だけをmmに直すと差は900となり、生の順位は逆転する。σも10 mmに直せば、位置のQは90のままである。|The raw rule chooses speed at 180. Express only position in mm and its spread becomes 900, reversing the raw ranking. Converting its noise scale to 10 mm leaves Q at 90.
+位置が61 cmなら、[27,33]、[57,63]、[117,123]のうちBだけが残る。これに対し高さ15 cmはAとBがともに許す。|A reading of 61 cm belongs only to B among [27,33], [57,63] and [117,123]. Height 15 cm is compatible with both A and B.
+~追試ファイル toy.csv は位置の単位を100倍した場合も収録。元試作の観測値を復元したものではない。|The file toy.csv also includes a factor-100 conversion of position. These numbers are a new worked example.
+@GUARANTEE
+最悪の場合に何件減らせるか|What can one reading guarantee?
+残候補数をnとする。測定前にはどの値が返るか分からない。そこで候補が最も多く残る測定値を考え、その個数Wを求める。|Let n be the number of survivors before a measurement. The reading is unknown. Consider the reading that leaves the largest number W of plausible hypotheses.
+!W(o) = maxᵧ n(K(S,o,y))         G(o) = n − W(o)         R(o) = G(o) / C(o)
+Rが最大の観測を選ぶ。最大値がゼロなら観測を保留する。このとき各観測には、全候補を残す測定値が少なくとも一つ存在する。どの結果でも無情報という意味ではない。|Choose a sensor maximizing R. Defer if the maximum is zero. In that case each sensor has at least one possible reading leaving every hypothesis alive. Other readings may still be informative.
+#閉区間なら左端だけ調べればよい|Why the left endpoints suffice
+任意の測定値yで一つ以上の候補が残ったとする。その中で最も右にある区間の左端をzとする。全ての残候補で lᵢ ≤ z ≤ y ≤ uᵢ が成立する。したがって、zで残る集合はyで残る集合を含む。|Take any y with at least one survivor. Among the surviving intervals choose the largest left endpoint z. Each survivor satisfies lᵢ ≤ z ≤ y ≤ uᵢ. Hence the survivors at z include those at y.
+!W(o) = maxⱼ n(K(S,o,lⱼ))                         Observe.exactWorst
+空の結果は最大値を増やさない。左端n個でそれぞれn区間を調べれば、1センサー当たり二次時間で厳密値が得られる。|Empty outcomes cannot raise the maximum. Testing n intervals at each of n left endpoints gives an exact quadratic-time scan per sensor.
+~この式は費用つき能動学習 [7] の一段の選択規則に対応する。20–21頁で対応を導き、22頁でTRIAへの組み込みを示す。|The one-step rule specializes cost-sensitive active learning [7]. Pages 20–21 derive the correspondence. Page 22 describes the TRIA integration.
+@COUNTEREXAMPLE
+遠い1点に引っ張られる場合|One outlier can dominate spread
+9候補を3行3列に並べる。費用、ノイズ尺度、許容半幅は全て1。センサーAは最後の候補だけ100、残る8候補は0を返す。Bは行、Cは列に応じて0、10、20を返す。|Arrange nine hypotheses in a 3 × 3 grid. Each sensor has unit cost, noise scale and error radius. A predicts 100 for the last candidate and zero for the other eight. B reports row and C reports column, encoded as 0, 10 or 20.
+%grid
+>観測;Δ / Q;W;G / C|Sensor;Δ and Q;W;G / C
+>A;100;8;1
+>B;20;3;6
+>C;20;3;6
+BとCを測れば全候補が2回で確定する。Aから始めると1候補は1回で確定する一方、残り8候補は3回を要する。候補が等確率なら平均は25/9回。|B followed by C identifies every candidate in two queries. Starting with A resolves one candidate in one query but requires three for the other eight. Under a uniform prior the mean is 25/9.
+~外れた1候補の事前確率が高い状況ではAが有利になり得る。最悪費用と期待費用は異なる目的である。|A may be attractive if the outlier has high prior probability. Worst-case and expected cost are distinct objectives.
+@FORMAL RESULTS
+Lean 4による保証の範囲|What Lean 4 establishes
+公開ファイルObserve.leanは標準ライブラリのみを使う。区間端点と測定値は整数、費用は正の自然数。候補はリストで実装し、各IDを1回だけ載せる。重複を入れれば件数に重複分も含まれる。|Observe.lean uses only the standard library. Endpoints and readings are integers. Prices are positive natural numbers. We list each hypothesis ID once. A duplicated ID would be counted more than once.
+>定理;対象;得られる性質|Theorem;Object;Property
+>sameBand;同じ区間;同じ生存判定|sameBand;Identical bands;Same survival
+>exactWorst;左端探索;最大残数が厳密|exactWorst;Endpoint scan;Exact maximum
+>affineWorst;正の整数倍と平行移動;最大残数が不変|affineWorst;Integer shift and scale;Unchanged W
+>unitOrder;尺度別の変換;比の順位を保存|unitOrder;Separate scales;Ratio order
+>winner;正費用の選択肢;一覧内で最大|winner;Positive prices;Maximizing choice
+>bestProgress;正利得の候補あり;最良観測で必ず減少|bestProgress;Positive gain exists;Winner shrinks set
+>correctTrace;真値が全測定と適合;誤採用なし|correctTrace;All readings valid;No false adoption
+>resolves;十分長い縮約列;真の単集合|resolves;Long reducing trace;True singleton
+#単位不変性の意味|The unit invariance claim
+各観測で別々の正整数倍率を使える。区間の移動後に整数目盛が増えても、最大残数が左端で得られるのでWは変わらない。Qは正の倍率を交差積の両辺から消去して比較する。|Each sensor may use its own positive integer scale. Extra lattice points after conversion cannot increase W because an endpoint attains the maximum. For Q the scale factors cancel on both sides of the cross product.
+~丸め直し、飽和、浮動小数点の誤差、センサー一覧の順序変更までは保証しない。|The proof does not cover re-rounding, saturation, floating-point error or changed tie order.
+@FINITE TRACES
+いつ確定できるか|When identification terminates
+第1条件は真の仮説tが最初から候補に含まれること。第2条件は各測定がtの許容範囲に入ること。このとき任意の有限観測列を通してtは残る。したがって、採用された候補があれば必ずtである。|First, the true hypothesis t must be in the initial set. Second, every reading must lie in the allowed interval of t. Then t survives every finite observation sequence. Any adopted candidate therefore equals t.
+!t ∈ S₀     ∧     ∀j, yⱼ ∈ Iₜ(oⱼ)        ⇒        t ∈ Sₖ
+#停止の条件は別に必要になる|Progress requires an additional premise
+未確定の各段階で、候補数を確実に減らせる観測が少なくとも一つ残っているとする。最大比を取るセンサーにも正の利得がある。1回で最低1候補が消えるので、k回後の個数は初期個数からkを引いた値以下になる。|Suppose some remaining sensor guarantees a reduction at every unresolved stage. The ratio-maximizing sensor then has positive gain. Each step eliminates at least one candidate, so after k such steps the size is bounded by the initial size minus k.
+!n(Sₖ) + k ≤ n(S₀)                     k ≤ n(S₀) − 1
+この条件なら初期候補がn個のとき、遅くともn−1回で確定する。Leanのresolvesは十分な長さの縮約列が与えられた場合の結論であり、任意の物理系で有効なセンサーが存在するとは仮定しない。|Under these conditions a set of n candidates resolves within n−1 measurements. The theorem resolves takes a sufficiently long reducing trace as input. Existence of useful sensors in arbitrary physical systems is not established.
+~観測中に仮説を追加する場合、候補数の単調減少は失われる。仮説生成と固定集合の判定は分離した。|Generating hypotheses mid-run breaks the decreasing-size argument. Proposal generation is a separate phase.
+@EXPERIMENT
+25仮説の追試設計|A reproducible 25-hypothesis study
+候補はgとLの直積。各試行で初期角0.25 rad、初期角速度ゼロとする。再現性を優先して小角近似の解析解を使う。観測は同一時刻の状態について問い合わせる。|Take the Cartesian product of g and L. Each run starts at 0.25 rad with zero angular velocity. To make the forecast reproducible we use the analytic small-angle solution. All queries refer to the same snapshot.
+!g ∈ {4.90, 7.35, 9.80, 12.25, 14.70} m/s²      L ∈ {0.50, 0.75, 1, 1.25, 1.50} m
+!f = √(g/L)      θ = 0.25 cos(ft)      ω = −0.25 f sin(ft)      T = 2π/f
+>観測順;単位;σ（目盛）;費用|Sensor order;Unit;σ (ticks);Cost
+>θ;rad;40;1
+>ω;rad/s;80;1
+>x;m;30;2
+>h;m;10;2
+>v;m/s;90;3
+>T;s;65;6
+予測値に10,000を掛け最も近い整数に丸める。1目盛は表の単位の0.0001。誤差半幅は全て3σ。周期は別に取得できる観測として与え、単一の画像から導出しない。|Multiply forecasts by 10,000 and round to the nearest integer. One tick is 0.0001 in the listed unit. Every interval radius is 3σ. Period is an available independent reading, not inferred from a single image.
+~各観測は1回限り。時刻は0、150、350、500、750、1,000、1,500、2,000 ms。8時点は独立した問題。|Each sensor is used at most once. The eight times 0, 150, 350, 500, 750, 1,000, 1,500 and 2,000 ms are separate problems.
+@PROTOCOL
+公平な比較と厳密解|Common inputs and an exact benchmark
+各時点・真値の組に誤差ゼロの1試行と、観測ごとに整数誤差を−εから+εまで一様に加える40試行を用意した。3方式が同じ誤差ベクトルを共有する。擬似乱数の種は104729。|For each time and truth we use one noiseless trial and 40 trials with independent uniform integer errors from −ε through +ε per sensor. All three policies see the same error vector. The generator seed is 104729.
+#比較する三方式|Three greedy policies
+Δ、Q、Rそれぞれの最大値を選び、同点は表の先頭を優先する。更新後に再計算し、確定、矛盾、候補センサーなし、または最大スコア0で停止する。費用は問い合わせたセンサーの価格の合計である。|Maximize Δ, Q or R. Break ties in table order. Recompute after filtering. Stop on a singleton, inconsistency, no unused sensor or zero maximum score. Cost is the sum of queried sensor prices.
+#最悪費用の厳密な比較対象|Exact worst-case comparator
+残センサー集合Aについて、全ての許される次の候補集合を列挙する。空集合は誤差上限内では起こらない。整数の生存集合は区間左端と右端の次の整数だけで変化する。|For the remaining sensors A enumerate all feasible child sets. Empty children cannot occur under the model. On an integer grid the survivor set changes only at a left endpoint or one step after a right endpoint.
+!V(S,A) = minₒ [ C(o) + maxᵧ V(K(S,o,y), A ∖ {o}) ]
+単集合の費用は0。未確定のまま観測が尽きた枝は失敗とし、全費用の上限15を超える大値を置く。既定の方策では最小化をその方策の選択に置き換える。|A singleton costs zero. Exhausted unresolved branches receive a penalty above the total price of 15. To evaluate a fixed policy, replace the minimization with its prescribed choice.
+~決定木の値はPythonの全探索。Leanで証明したのは1段の選択と有限列の条件付き性質である。|The tree is enumerated in Python. Lean proves one-step selection and conditional finite-trace properties.
+@RESULTS
+平均費用と単位変更の結果|Mean cost and unit sensitivity
+上限内の8,000試行では3方式とも全て正しく確定した。この課題で差が出たのは測定の費用だった。|All three methods identified the correct hypothesis in every one of 8,000 bounded trials. The difference on this task was the cost of the measurements.
+%costs
+>方策;誤差ゼロ 200件;上限内 8,000件;費用合計|Policy;Zero error (200);Bounded (8,000);Bounded total
+>Δ;7.060;6.995875;55,967
+>Q;3.180;3.246000;25,968
+>R;3.230;3.259125;26,073
+QとRの費用合計の差は105。RはQより1試行あたり0.013125高い。両者は異なる基準で測定を選ぶため、Rの保証だけから平均費用の優位は導けない。|The total cost difference between Q and R is 105. R costs 0.013125 more per trial. A guarantee on one-step elimination does not imply superiority on mean cost.
+#同じ状態を別の目盛で記録する|Changing the measurement scale
+6センサーごとに倍率1か100を選び、原点を13目盛移した。8時点 × 64通りの初手を比較すると、Δは240件で変化し、QとRは変化ゼロ。|Choose a scale of 1 or 100 separately for each sensor and add 13 ticks to the origin. Across 8 times and 64 assignments, the first query changed 240 times for Δ and never for Q or R.
+~物理式で作った合成ベンチマークである。費用は実行時間や電力の実測値ではない。|This synthetic benchmark is independent of other 5D applications. Costs are assigned units, not runtime or energy measurements.
+@MINIMAX
+どの瞬間に差が出るか|When worst-case costs diverge
+各行は1時点について全ての実現可能な観測分岐を探索した最悪累積費用。Vは同じ観測候補と料金を使って最適化した決定木である。|Each row reports worst total cost over every feasible measurement branch at one time. V is the optimal decision tree using the same sensors and prices.
+>時刻 ms;Δ;Q;R;V|Time ms;Δ;Q;R;V
+>0;8;8;8;8
+>150;9;3;3;3
+>350;9;4;4;4
+>500;9;4;4;4
+>750;9;6;4;4
+>1,000;9;5;5;4
+>1,500;9;5;5;4
+>2,000;10;10;4;4
+#2秒後に最初に何を測るか|The first query at two seconds
+Qが選ぶのは角速度。最悪で8候補が残る。Rが選ぶ角度は同じ費用で最悪5候補まで減る。続く観測も含めると、この時点では最悪費用が10から4へ下がった。|Q selects angular velocity, leaving at most eight candidates. R selects angle for the same price and leaves at most five. Including subsequent queries, the worst cost falls from ten to four at this time.
+Rが最適値に一致したのは8時点中6時点。1秒と1.5秒では1単位余分に必要となり、局所保証と全体最適が異なる反例になる。|R matches the optimum at six of eight times. At 1.0 and 1.5 seconds it costs one extra unit, providing counterexamples to global optimality.
+~観測の順序は測定値によって変わる。全時点で同じセンサーを推奨する結果ではない。|Query order depends on outcomes. The experiment does not identify a universally best sensor.
+@FAILURE ANALYSIS
+誤差上限を間違えるとどうなるか|When the declared error bound fails
+推定器の区間を変えず、実際の生成誤差を±2εに広げた。全8,000試行について、正しい確定、誤った確定、複数候補の保留、全候補消失を分けた。|Keep the decision intervals unchanged and double the actual error range to ±2ε. Across 8,000 trials distinguish correct adoption, wrong adoption, unresolved ambiguity and an empty set.
+>方策;正解;誤採用;保留;矛盾|Policy;Correct;Wrong;Hold;Empty
+>Δ;2,929;372;0;4,699
+>Q;2,625;1,007;0;4,368
+>R;2,374;1,005;0;4,621
+#誤採用は矛盾より見つけにくい|A false singleton can look decisive
+候補Aの許容範囲を[0,2]、Bを[4,6]とする。真値がAでも実測が4ならBだけが残る。規則は定義どおり動いていても、前提が破れたことを判断できない。|Let A permit [0,2] and B permit [4,6]. If A is true but the sensor returns 4, only B survives. The decision rule works as specified yet cannot diagnose the failed premise from that reading alone.
+この実験でRには1,005件の誤採用がある。誤差上限が保証できない用途では、別系統のセンサーで確定を検証する、未知候補を設ける、区間を再校正するなど追加設計が必要となる。|R made 1,005 incorrect adoptions. If bounds cannot be guaranteed, deployment needs further measures such as checking a proposed singleton with another sensor, representing unknowns or recalibrating intervals.
+~実機への導入前に、真の候補が集合にない場合と、センサー間で誤差が相関する場合も試す必要がある。|Absent true hypotheses and correlated errors remain important untested cases before deployment.
+@PREDICTION AUDIT
+評価軌道をそろえるとどうなるか|Matching the evaluation trajectories
+試作 [5] は三値特徴の遷移回数を記録し、次の特徴列を最頻値で予測する。学習した表現の質を検証する実験とは区別する。固定6特徴では1拍先が68.14%（変化なし61.88%）、5拍先が47.18%（同10.51%）となった。|The prototype [5] predicts the most frequent successor of each fixed ternary code. This tests transition counts, not representation learning. With six features it matched 68.14% at one step versus 61.88% for persistence, and 47.18% versus 10.51% at five steps.
+#3拍先、各20,000件の回答時一致率|Three steps ahead, 20,000 queries per row
+>方式;評価用乱数;一致率;保留率|Method;Test RNG;Match;Hold
+>固定12・原本;学習後の続き;52.38%;0%|Fixed 12, original;After training;52.38%;0%
+>固定12・追試;seed 123;54.43%;0%|Fixed 12, paired;Seed 123;54.43%;0%
+>可変・閾値1;seed 123;54.43%;0%|Adaptive, min 1;Seed 123;54.43%;0%
+>可変・閾値20;seed 123;54.33%;0.06%|Adaptive, min 20;Seed 123;54.33%;0.06%
+固定版は学習から続く乱数列を使い、可変版は評価直前に乱数を初期化した。固定版でも評価直前に同じ初期化を行うと、当初の2.05ポイント差は消えた。|The fixed script continued the training random stream. The adaptive script reseeded before testing. Resetting only the fixed script’s test seed removed the original 2.05 percentage point gap.
+閾値1では全件が12特徴を使った。閾値20では6特徴35件、9特徴12件、12特徴19,942件、保留11件。粗い特徴での正解は細かい特徴全体の一致を意味しない。|At threshold 1 every query used 12 features. At 20 the counts were 35 coarse, 12 medium, 19,942 fine and 11 deferred. A coarse match need not match the full target.
+~可変方式の精度向上は確認できない。次の比較では共通の物理量で誤差を測り、保留率も併記する。|No accuracy gain was established. Future tests should report error in common physical units alongside abstention.
+@HYPOTHESIS GENERATION
+候補に真値がないとき|When the true value is missing
+真の重力加速度を9.7 m/s²とし、8.8、9.3、9.8、10.3、10.8から開始する。乱数種7で200試行。実測前に累積誤差最小の候補を選び、3ステップ先の角度誤差を記録した。|Gravity was 9.7 m/s². Candidates started at 8.8, 9.3, 9.8, 10.3 and 10.8. Over 200 trials with seed 7, the lowest accumulated error selected a candidate before each observation. We scored its absolute angle error three steps ahead.
+>生成規則;追加数;最終選択;平均誤差 rad|Generation;Added;Final choice;Mean error, rad
+>生成なし;0;9.8;0.001112|None;0;9.8;0.001112
+>原本・保留両端;1;9.8;0.001112|Held extremes;1;9.8;0.001112
+>追試・上位2件;10;9.700390625;0.000316|Two best fits;10;9.700390625;0.000316
+#違いは中点の両端をどう選ぶか|Which two values define the midpoint?
+原本は20試行ごとに、その時点の誤差で保留された候補の最小値と最大値を使う。新規候補は9.55のみ。追試では累積誤差の小さい2件を使い、更新周期と新候補の初期誤差は維持した。|Every 20 trials the original takes the extremes of candidates held on that trial. Only 9.55 was added. Our variant uses the two lowest accumulated errors and retains the update schedule and initialization of new candidates.
+!9.55 → 9.675 → 9.7375 → 9.70625 → 9.690625 → 9.6984375 → …
+9.6984375は追試の第6追加候補で、MUSEが再作成して報告した列と一致した [6]。初報の平均0.00021 radは再現できなかった。再作成版のファイルは初回ZIPには含まれない。|Our sixth addition, 9.6984375, agrees with the sequence MUSE reported after reconstruction [6]. We could not reproduce the original mean of 0.00021 rad. The initial ZIP did not contain the reconstructed script.
+~候補生成は固定集合の縮約定理の対象外。表は単一の乱数種による比較で、最終選択と最後の生成値は異なる。|Generation lies outside the fixed-set theorem. These are single-seed results. The final selection differs from the last added value.
+@OBSERVATION AUDIT
+測定条件と観測候補の比較|Comparing sensors on common inputs
+観測ごとに異なる200初期状態を使う原本に対し、追試では各観測の直前に同じ乱数種7へ戻した。各状態で3仮説の予測の最大値と最小値の差を取り、その平均を求めた。|The original uses different batches of 200 initial states for each sensor. We reset seed 7 before each sensor to compare them on the same states. Each entry averages the maximum minus minimum prediction across three hypotheses.
+>観測;共通条件の差;σ;費用;共通条件 Q|Sensor;Paired gap;σ;Cost;Paired Q
+>線速度 m/s;1.8259;0.010;1;182.59|Velocity m/s;1.8259;0.010;1;182.59
+>位置 m;1.0610;0.005;1;212.20|Position m;1.0610;0.005;1;212.20
+>高さ m;0.8490;0.005;2;84.90|Height m;0.8490;0.005;2;84.90
+角度・角速度・周期は共通条件でも差がゼロ。生の数値では線速度、指定したノイズ尺度と費用を入れると位置が首位になる。高さは支点を原点とする −L cos θ を使った。6頁の最下点基準とは定義が異なる。|Angle, angular velocity and period again tied at zero. Velocity leads in raw numbers and position leads after normalization. Here height is measured from the pivot as −L cos θ. Page 6 measures rise from the lowest point.
+#変化する環境と複数の未知量|Changing conditions and joint estimation
+途中で9.8から10.5へ切り替える実験では、減衰係数0.9で平均0.00135 rad、0.99で0.00246 radだった。両方とも最終選択は10.3。真値10.5は候補外である。|When gravity switched from 9.8 to 10.5, mean errors were 0.00135 rad at decay 0.9 and 0.00246 rad at 0.99. Both selected 10.3 in the end. The set omitted 10.5.
+重力3通り、長さ3通り、摩擦2通りの計18候補を300試行で比較し、設定値 (9.8, 1.0, 0.1) を選んだ。初報の27候補を訂正する。|Across 300 trials the grid of 3 gravities, 3 lengths and 2 friction values selected the configured (9.8, 1.0, 0.1). This corrects the earlier count of 27 to 18.
+~試作では角度と角速度の絶対誤差をそのまま足す。観測選択スコアの単位不変性は、この誤差記憶には及ばない。|The prototype adds absolute angular and angular-rate errors directly. Unit invariance of sensor scoring does not extend to that memory.
+@LEAN AUDIT
+Leanで確認した命題とその限界|What Lean actually checked
+MUSEの公開・非公開ソースをLean 4.14.0で再ビルドした。作業用コピーの設定から未使用のBatteries依存を外し、定理本文は維持した。105件のうち20件は公理依存なし、85件は標準公理の部分集合のみに依存した。|We rebuilt both MUSE projects in Lean 4.14.0. We removed the unused Batteries dependency from a working configuration and kept the proof sources intact. Of 105 theorems, 20 used no axioms and 85 used only standard ones.
+#5Dに追加された5件の正確な範囲|Scope of the five 5D additions
+>命題;成立すること;追加の条件や証明が必要なこと|Claim;Established;Requires more
+>判別不能;予測が同じなら判定も同じ;両者を必ず保留|Identical predictions;Same verdict;Mandatory hold
+>予測差ゼロ;実測との距離が等しい;次の観測の最適性|Zero gap;Equal distances;Optimal next sensor
+>正規化;共通の正整数倍率で順序保存;個別倍率と費用の扱い|Normalization;One common integer scale;Separate scales and costs
+>自然数の二分;中点の位置と右半幅の非増加;真値保持と反復収束|Natural midpoint;Right width cannot grow;Retention and convergence
+>放電;旧誤差の重みの上界;更新列全体の単調性|Discharge;Bound on old contribution;Monotonic total error
+例えば両方の予測が実測と一致すると、原本の個別判定は両方を採用する。4頁の集合規則は複数候補が残った段階で確定を保留する。両者の判定対象は異なる。|When both predictions match the reading exactly, the individual judges adopt both. The set rule on page 4 defers commitment while several survive. The rules apply to different objects.
+Observe.leanの既存26件に、保証の厳密性と費用あたりの選択に関する2件を加えた（21頁）。本稿の28件とMUSEの105件は、定義と範囲が異なるので合算しない。|Observe.lean adds two results on exact guarantees and cost-sensitive choice to its previous 26 (p. 21). Its 28 theorems and the 105 MUSE results use different definitions and are counted separately.
+~判定層の証明であり、振り子シミュレータやPython実装全体との形式的な対応証明は含まない。|These decision-layer checks do not establish formal refinement of the pendulum simulation or Python programs.
+@RELATED WORK
+費用つき能動学習との対応|Cost-sensitive active learning
+競合モデルを識別する実験計画 [1]、質問で仮説を絞る一般化二分探索 [2]、最悪費用と期待費用を扱う決定木 [3] は、どの情報を次に得るかを異なる目的で扱う。本稿に特に近いのはGuilloryとBilmes [7] が整理した有限仮説の識別問題である。|Experimental design for rival models [1], generalized binary search [2] and cost-sensitive decision trees [3] ask how to acquire evidence under different objectives. The closest formulation here is the finite identification problem described by Guillory and Bilmes [7].
+#同じ問題を二つの記法で表す|Two descriptions of the same decision
+>文献 [7] の識別問題;本稿の区間モデル|Identification in [7];Interval model here
+>履歴と整合する仮説の集合 V;現在の候補集合 S|Version space V after past answers;Surviving hypothesis IDs S
+>質問 q、正の費用 c(q);観測 o、測定費用 C(o)|Query q with positive cost c(q);Sensor o with price C(o)
+>仮説 h が許す応答集合 q(h);予測区間 Iₕ(o) 内の整数|Valid response set q(h);Integers in the predicted interval for h
+>応答 r と両立する仮説;測定値 y で残る K(S,o,y)|Hypotheses consistent with response r;Survivors K(S,o,y) at reading y
+[7] では同じ仮説が複数の応答を許す。応答をどれか一つに決められない場合にも、得た応答と矛盾する候補を除ける。TRIAでは各応答集合を誤差込みの閉区間に限定する。|A hypothesis in [7] can allow several responses. Observing one eliminates all hypotheses incompatible with it. Here the response sets are closed intervals reflecting bounded error.
+#6頁の高さ測定に戻る|Revisit the height sensor on page 6
+15 cmはAとBの両方に入る。このときCが消える。どの許容応答でも少なくとも1件は除けるが、どの候補が消えるかは測定値で変わる。費用3なので保証は1費用単位あたり1/3件である。|At 15 cm, A and B both survive and C is removed. Every admissible reading removes at least one candidate, though its identity can vary. At cost 3 the guarantee is one third of a candidate per cost unit.
+~比較の対象は [7] が紹介する識別問題と一段の貪欲選択。一般の被覆目的や累積費用の近似保証を本稿に移すものではない。|We compare the identification problem and greedy step reviewed in [7]. Its general covering objective and total-cost bounds are outside this claim.
+@FORMAL CORRESPONDENCE
+一回の測定で保証できる削減数|What one measurement guarantees
+候補集合Sを固定し、少なくとも一つの候補と整合する値を許容応答と呼ぶ。各観測に許容応答が一つ以上あるとする。応答yによる削減数は、測定前の候補数から測定後の候補数を引いた値である。|Fix the current set S. A response is admissible if at least one candidate permits it. Assume each sensor admits at least one response. Eliminations equal the initial count minus the number of survivors.
+!Y(o) = { y : K(S,o,y) ≠ ∅ }          D(o,y) = n(S) − n(K(S,o,y))
+最悪の応答は最も多くの候補を残す。応答が不適合なら残数はゼロなので、最大残数を求めるときは除いても変わらない。7頁の左端探索でこの最大値を厳密に求められる。|The worst response leaves the most candidates. Inadmissible readings leave none, so omitting them cannot change the maximum. The endpoint scan on page 7 computes that maximum exactly.
+!min { D(o,y) : y ∈ Y(o) } = n(S) − W(o) = G(o)
+#Lean 4で追加検査した二つの命題|Two additional results checked in Lean 4
+exactGuarantee　許容応答の全てでk件以上を除けることと、k ≤ G(o) は同値である。したがって、Gは保証できる最大の整数である。|exactGuarantee. Every admissible response eliminates at least k candidates if and only if k ≤ G(o). Hence G is the greatest guaranteed integer count.
+bestGuarantee　候補リストから選んだ観測bはG(b)件を保証する。他の観測oがk件を保証するなら次式が成り立つ。費用は正なので、これは比の比較と同値である。|bestGuarantee. The chosen sensor b guarantees G(b). For every listed sensor o that guarantees k eliminations, the inequality below holds. Positive costs make it equivalent to comparing ratios.
+!k × C(b) ≤ G(b) × C(o)                  k / C(o) ≤ G(b) / C(b)
+~どちらもObserve.leanの整数モデル上の定理。文献 [7] との対応付けは本文の数学的議論であり、同論文の形式化ではない。|Both proofs concern the integer model in Observe.lean. The mapping to [7] is a mathematical argument in this paper, not a formalization of that paper.
+@CONTRIBUTION
+TRIAでは保留の後に何が起きるか|What follows a decision to defer?
+本稿の貢献は、既存の費用つき選択規則を、区間予測、三値判定、矛盾の検出、次の観測の選択まで追跡できる形でTRIAに組み込み、その判断層を検査したことにある。|We integrate a cost-sensitive rule with interval predictions, ternary decisions and contradiction handling in TRIA. The contribution is a traceable decision process with machine-checked properties at the decision layer.
+#仮説を保持する場所と判定の単位|Where hypotheses live and what is judged
+第5軸には仮説IDを割り当て、時間軸の同じ時点について各候補の予測を並べる。ここで軸の名称Sと、式中の候補集合Sは役割が異なる。候補ごとに棄却・保留・採用を返し、残数ゼロは集合全体の矛盾として扱う。|The fifth axis indexes competing predictions at the same time. The axis label S and the set S in the equations serve different roles. Each candidate is rejected, held or adopted. An empty set signals a conflict for the whole model.
+>残候補;判断と次の行動|Survivors;Decision and action
+>0件;矛盾。誤差上限や候補集合を再点検|None;Conflict. Recheck bounds and coverage.
+>1件;採用。正しさの条件は10頁|One;Adopt under the conditions on page 10.
+>複数、最大Rが正;保留し、削減を保証する観測を選ぶ|Several, best R positive;Defer and request the selected sensor.
+>複数、全Rがゼロ;保留を維持。保証できる測定がない|Several, all R zero;Defer. No guaranteed reduction is available.
+#主張の境界|Limits of the claim
+予測の比較にはJEPA型研究 [4] から着想を得た。表現学習、5DやN6の必要性、実機での自律計測は検証していない。区間の重なりや費用あたりの削減という原理の優先権も主張しない。|JEPA work [4] motivated prediction comparisons. We did not test representation learning, the necessity of 5D or N6, or autonomous physical sensing. We make no priority claim for interval overlap or eliminations per cost.
+~観測同士の得点が同じ場合は一覧順で選ぶ。複数の仮説が残っているために採用を保留する場合と区別する。|Equal sensor scores are resolved by list order. This tie differs from deferring a decision because multiple hypotheses survive.
+@OUTLOOK
+知識検索への接続と結論|Implications for retrieval
+例えば二つの仕様書が同じ製品名を示し、異なる改訂番号に対応するとする。製品名を再検索しても候補は減らない。銘板の改訂番号を確認できれば、どちらを読むべきか決まる。|Suppose two manuals share a product name but describe different revisions. Looking up the name again cannot choose between them. Reading the revision number on the nameplate may resolve the ambiguity.
+#移植に必要なもの|What transfer would require
+>振り子;知識倉庫での候補|Pendulum;Possible retrieval analogue
+>仮説ID;回答候補とその成立条件|Hypothesis ID;Candidate answer with conditions
+>観測;照会する資料や項目|Measurement;Document or field to query
+>許容区間;回答と両立する証拠の集合|Interval;Evidence compatible with the answer
+>費用;照会時間・通信量・計算量|Price;Latency, traffic or computation
+証拠が離散的な文字列や文章の場合、左端を調べる定理はそのまま使えない。予想される応答を列挙できるか、曖昧な回答をどう扱うか、情報源同士が独立かを別途調べる必要がある。|When evidence consists of labels or prose, the endpoint theorem does not transfer directly. One must model possible replies, ambiguity and dependencies between sources.
+#結論|Conclusion
+本稿は、区間の重なりから観測の価値を計算し、確定を見送った理由と次の測定を結びつける。正しい採用には真の仮説と誤差範囲の妥当性が必要で、平均費用と最悪費用のどちらを重視するかで選択は変わる。|The interval calculation links a reason for deferral to a specific next measurement. Correct adoption requires coverage of the truth and valid error bounds. The preferred policy can differ for average and worst-case cost.
+~検索への移植は今後の実験課題。今回の数値は全て振り子または有限の合成例に限る。|Retrieval transfer remains an experiment to be done. The measurements here concern pendulums and finite synthetic examples only.
+@REFERENCES
+資料・再現手順|References and reproduction
+[1] A. C. Atkinson and V. V. Fedorov (1975). The design of experiments for discriminating between two rival models. Biometrika 62(1), 57–70. DOI 10.1093/biomet/62.1.57.
+[2] R. D. Nowak (2009). Noisy Generalized Binary Search. Advances in Neural Information Processing Systems 22.
+[3] F. Cicalese, E. Laber and A. M. Saettler (2014). Diagnosis determination: decision trees optimizing simultaneously worst and expected testing cost. PMLR 32(1), 414–422.
+[4] M. Assran et al. (2025). V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning. arXiv:2506.09985.
+[5] DAI-TRIA / MUSE (2027). tria-formal-105theorems-20270101.zip and tria-jepa-proto-20270101.zip. Internal archives. See AUDIT.md.
+[6] DAI-TRIA / MUSE (2027). Reconstruction note and TRIA-5D audit update, experiments/RESULTS.md, Git commit 2c39bbc (2027-01-01).
+[7] A. Guillory and J. Bilmes (2010). Interactive Submodular Set Cover. arXiv:1002.3345, §§2–3. https://arxiv.org/abs/1002.3345
+#公開資料の使い方|Running the public package
+!sh verify.sh               Lean 4.14.0 + Std               CPython 3.12.16
+展開後に上のコマンドで本稿の28定理と追試を検査する。非公開部分を含む105定理の原本は別管理。|Run the command after extraction to check the 28 Observe theorems and experiments. The 105-theorem suite includes private files and is held separately.
+~研究名義 DAI-TRIA。生成AIを設計・実装・検査・執筆・翻訳に使用。独立した外部査読は未実施。|DAI-TRIA. Generative AI assisted design, implementation, checks, writing and translation. No independent peer review.

@@ -1,0 +1,24 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRIA 5D • Observe</title>
+<style>body{margin:0 auto;padding:5vw;max-width:700px;background:#0c2138;color:#f7fbff;font:16px/1.65 system-ui}small,b{color:#58e5cf;letter-spacing:2px}h1{font-size:clamp(23px,5vw,36px);margin:.5em 0}button,select{color:white;background:#1c405f;padding:9px;border:1px solid #578397;border-radius:7px;font:inherit}button{float:right}input{width:100%;accent-color:#ffb539}section{background:#13304c;padding:18px;border-radius:15px;margin:1em 0}figure{margin:1em 0;position:relative}div{height:30px;position:relative;background:#203e56;margin:8px 0}i{position:absolute;background:#62decd;top:8px;height:14px;border-radius:4px}em{position:absolute;top:0;bottom:0;border-left:2px solid orange}strong{color:#ffbc5a;font-size:22px}p{color:#b6d1e3}table{width:100%;text-align:left;font-variant-numeric:tabular-nums}td{padding:4px}</style>
+<button onclick="en=!en;draw()">JA / EN</button><small>DAI-TRIA　/　5D</small><h1 id="title1"></h1><p id="intro"></p>
+<section><select id="sensor" onchange="reset()"></select>  x <select id="scale" onchange="draw()"><option value="1">cm</option><option value="10">mm</option></select>
+<figure id="bands"></figure><input aria-label="Reading" type="range" id="reading" min="0" oninput="draw()"><strong id="decision"></strong><p id="help"></p></section>
+<table id="scores"></table><p id="note"></p>
+<script>
+const $=id=>document.getElementById(id), D=[[30,60,120,1,1,61],[60,120,240,6,2,120],[10,20,40,2,3,15],[64,64,64,1,1,64]]
+let en=false,j=3
+function reset(){j=+$('sensor').value;$('reading').max=D[j][2]+D[j][3]*4;$('reading').value=D[j][5];draw()}
+function draw(){
+const t=(a,b)=>en?b:a,n=t(['水平位置','線速度','高さ','角度'],['Position','Speed','Height','Angle']),k=+$('scale').value,r=+$('reading').value,a=D[j],u=j===3?' × 0.01 rad':j===1?' cm/s':j===2?' cm':' '+$('scale').selectedOptions[0].text,p=x=>100*x/(a[2]+4*a[3]),f=j===0?k:1
+$('title1').innerText=t('次に、何を測るか。','What should we measure next?')
+$('intro').innerText=t('角度は同じ。振り子の長さは A ＝ 0.5 m、B ＝ 1 m、C ＝ 2 m。高さに切り替えてから、水平位置を試してください。','Same angle, three lengths. A = 0.5 m, B = 1 m, C = 2 m. Try height and then position.')
+$('sensor').innerHTML=n.map((x,i)=>'<option value="'+i+'" '+(i===j?'selected':'')+'>'+x+'</option>').join('')
+let left=[]
+$('bands').innerHTML=a.slice(0,3).map((x,i)=>{let l=x-3*a[3],h=x+3*a[3],name='ABC'[i];if(r>=l&&r<=h)left.push(name);return name+'　'+l*f+' – '+h*f+u+'<div><i style="left:'+p(l)+'%;width:'+p(h-l)+'%"></i><em style="left:'+p(r)+'%"></em></div>'}).join('')
+$('decision').innerText=r*f+u+'　'+(left.length===0?t('矛盾','CONFLICT'):left.length===1?t('採用 ','ADOPT '):t('保留 ','HOLD '))+left.join(' / ')
+$('help').innerText=t('緑は各仮説が許す範囲。橙の測定値を動かすと、範囲に入る仮説だけが残ります。観測を切り替えるたびに3候補から再開します。','Green bands show allowed readings. Move the orange reading to filter candidates. Each sensor starts with all three.')
+$('scores').innerHTML='<tr><th>'+t('観測','Sensor')+'</th><th>Δ</th><th>Q</th><th>R</th></tr>'+D.map((z,i)=>{let w=Math.max(...z.slice(0,3).map(v=>z.slice(0,3).filter(y=>y<=v&&v-y<=6*z[3]).length)),d=z[2]-z[0];return '<tr><td>'+n[i]+'</td><td>'+d*(i===0?k:1)+'</td><td>'+d/z[3]/z[4]+'</td><td>'+Number(((3-w)/z[4]).toFixed(3))+'</td></tr>'}).join('')
+$('note').innerText=t('論文6頁の例。cm と mm を切り替えると、予測幅 Δ の数値が変わります。ノイズ尺度と費用で割った Q、最悪でも除ける候補数を費用で割った R は同じです。誤差上限を外すと誤採用も起きます。','Page 6 example. Toggle cm/mm. Numerical spread Δ changes. Q divides spread by noise scale and cost. R counts guaranteed eliminations per cost. Both stay fixed. Out-of-bound errors can cause wrong adoption.')
+}
+draw();$('sensor').value=3;reset()
+</script></html>

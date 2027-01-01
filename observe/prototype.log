@@ -1,0 +1,62 @@
+==== jepa_hypothesis.py
+hypotheses_g=[8.8, 9.3, 9.8, 10.3, 10.8]
+adopt_counts=[1, 0, 199, 0, 0]
+mean_theta_error_adopted=0.00006 rad
+mean_theta_error_fixed_wrong=0.01070 rad
+final_verdicts=[-1, 0, 1, 0, -1]
+accumulated_error_memory=[1.14, 0.57, 0.0, 0.569, 1.138]
+==== jepa_hypothesis2.py
+正解なし g=9.7: (0.001111610213576549, 9.8, 0, 5)
+正解なし+仮説生成 g=9.7: (0.001111610213576549, 9.8, 1, 6)
+環境変化 9.8->10.5 decay0.9: (0.001346918685273511, 10.3, 0, 5)
+環境変化 decay0.99(放電遅い): (0.002459702593496338, 10.3, 0, 5)
+観測ノイズ sigma=0.01: (5.863341374632458e-05, 9.8, 0, 5)
+観測ノイズ sigma=0.05: (0.00013002943406938917, 9.8, 0, 5)
+複数未知変数: mean_err=0.00007 best_hypothesis=(9.8, 1.0, 0.1) (true=(9.8,1.0,0.1))
+==== jepa_identifiability.py
+angle-only accumulated errors: ['0.00e+00', '0.00e+00', '0.00e+00']
+error spread=0.00e+00 -> verdict: HOLD (判別不能) 
+requested additional observation: 線速度 v=L*omega または位置 x=L*sin(theta)
+with linear-velocity errors: [0.0, 6.4281, 12.8562]
+adopted=(9.8, 1.0) verdicts=[1, -1, -1]
+==== jepa_obs_normalize.py
+生の予測差で選択: 線速度 cm/s
+線速度 m/s: div=2.0474 noise=0.01 cost=1.0 正規化スコア=204.7
+線速度 cm/s: div=204.74 noise=1.0 cost=1.0 正規化スコア=204.7
+位置 m: div=1.0557 noise=0.005 cost=1.0 正規化スコア=211.1
+位置 cm: div=105.57 noise=0.5 cost=1.0 正規化スコア=211.1
+高さ m: div=0.8076 noise=0.005 cost=2.0 正規化スコア=80.8
+正規化スコアで選択: 位置 m
+線速度 m/s vs cm/s スコア一致: True
+==== jepa_obs_select.py
+線速度 v=L*omega: 仮説間予測差=2.0474
+位置 x=L*sin(theta): 仮説間予測差=1.0557
+高さ y=-L*cos(theta): 仮説間予測差=0.8076
+角度 theta: 仮説間予測差=0.0000
+角速度 omega: 仮説間予測差=0.0000
+周期 T=2pi*sqrt(L/g): 仮説間予測差=0.0000
+自動選択: 線速度 v=L*omega
+==== jepa_proto.py
+states_seen=77
+total=20000 hold=0 (0.00%)
+predictor_accuracy_on_answered=68.14%
+persistence_baseline=61.88%
+mean_magnitude_error=0.366
+distinct_representations=77 distinct_predictions=51
+==== jepa_proto_12f_h3.py
+features=12 horizon=3 states_seen=216
+total=20000 hold=0 (0.00%)
+accuracy_answered=52.38% persistence=6.64%
+mean_magnitude_error=0.700
+distinct_predictions=121
+==== jepa_proto_h5.py
+states_seen=77
+total=20000 hold=0 (0.00%)
+predictor_accuracy_on_answered=47.18%
+persistence_baseline=10.51%
+mean_magnitude_error=0.909
+distinct_representations=77 distinct_predictions=39
+==== jepa_proto_multibeat.py
+min_count=1 accuracy_answered=54.43% hold=0.00% beat_use(coarse/med/fine)=[0, 0, 20000] mean_mag_err_per_feature=0.055
+min_count=5 accuracy_answered=54.43% hold=0.00% beat_use(coarse/med/fine)=[4, 0, 19996] mean_mag_err_per_feature=0.055
+min_count=20 accuracy_answered=54.33% hold=0.06% beat_use(coarse/med/fine)=[35, 12, 19942] mean_mag_err_per_feature=0.055

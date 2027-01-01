@@ -1,0 +1,9 @@
+ms,raw,normalized,certified,Wtheta,Womega,Wx,Wh,Wv,Wperiod
+0,period,period,x,25,25,5,5,25,5
+150,period,omega,omega,16,5,3,5,5,5
+350,period,omega,omega,6,5,3,12,5,5
+500,period,theta,theta,5,6,5,18,5,5
+750,period,omega,theta,6,10,4,9,3,5
+1000,period,omega,omega,10,5,4,6,5,5
+1500,period,omega,theta,5,7,5,8,3,5
+2000,omega,omega,theta,5,5,3,8,5,5

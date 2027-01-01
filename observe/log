@@ -1,0 +1,22 @@
+initial scale/shift trials 512 raw choice changes 240 normalized and certified changes 0
+brute force cases 1875
+trial policy n correct hold wrong empty cost_sum mean_cost mean_remaining
+zero raw 200 200 0 0 0 1412 7.06 1.0
+zero normalized 200 200 0 0 0 636 3.18 1.0
+zero certified 200 200 0 0 0 646 3.23 1.0
+bounded raw 8000 8000 0 0 0 55967 6.995875 1.0
+bounded normalized 8000 8000 0 0 0 25968 3.246 1.0
+bounded certified 8000 8000 0 0 0 26073 3.259125 1.0
+ms raw normalized certified minimax
+0 8 8 8 8
+150 9 3 3 3
+350 9 4 4 4
+500 9 4 4 4
+750 9 6 4 4
+1000 9 5 5 4
+1500 9 5 5 4
+2000 10 10 4 4
+policy right wrong hold empty
+raw 2929 372 0 4699
+normalized 2625 1007 0 4368
+certified 2374 1005 0 4621

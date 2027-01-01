@@ -1,0 +1,5 @@
+'TRIA5D.indistinguishable_hold' does not depend on any axioms
+'TRIA5D.zero_divergence_no_discrimination' depends on axioms: [propext, Quot.sound]
+'TRIA5D.normalized_score_unit_invariant' depends on axioms: [propext]
+'TRIA5D.hypothesis_bisection' depends on axioms: [propext, Quot.sound]
+'TRIA5D.error_memory_discharge' does not depend on any axioms

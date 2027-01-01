@@ -1,0 +1,7 @@
+trial,policy,n,correct,hold,wrong,empty,cost_sum,mean_cost,mean_remaining
+zero,raw,200,200,0,0,0,1412,7.06,1.0
+zero,normalized,200,200,0,0,0,636,3.18,1.0
+zero,certified,200,200,0,0,0,646,3.23,1.0
+bounded,raw,8000,8000,0,0,0,55967,6.995875,1.0
+bounded,normalized,8000,8000,0,0,0,25968,3.246,1.0
+bounded,certified,8000,8000,0,0,0,26073,3.259125,1.0

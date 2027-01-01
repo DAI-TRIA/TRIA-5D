@@ -1,44 +1,56 @@
-# TRIA-5D
+# TRIA-5D · What should we measure next?
 
-**A five-dimensional ternary computer: space, time, and a rebindable fifth axis for meaning and hypotheses.**
+**Observe v1.2** · [日本語で読む](README.ja.md) · [English paper](observe/TRIA-5D-Observe-v1.2-EN.pdf) · [日本語論文](observe/TRIA-5D-Observe-v1.2-JA.pdf) · [Lean 4 · 28 theorems](observe/Observe.lean)
 
-> **JEPA-style world-model core, formally verified in Lean 4.**
-> Representation-space prediction with ternary verdicts (adopt / hold / reject),
-> hypothesis generation, identifiability hold, and unit-invariant observation
-> selection — the core properties are machine-checked theorems, not just
-> experiment results. 105 Lean 4 theorems in total, no `sorry`, no custom
-> axioms, no `native_decide`.
+![Three pendulums of length 0.5, 1 and 2 metres swing at exactly the same angle because gravity scales with length.](assets/pendulums.gif)
 
-TRIA-5D extends the TRIA N6/6N architecture (a ternary comparator element,
-six of which form an octahedral 6N unit) into five dimensions:
+You can watch these three pendulums forever and still miss the difference if your sensor reports only the angle. Gravity and length change together, so **g/L stays at 9.8 s⁻²**. From the same initial angle and angular velocity, every model predicts the same swing.
 
-- **XYZ** — space
-- **T** — time (global tick separated from per-unit valid computation/memory ticks)
-- **S** — a rebindable fifth axis: meaning, schema, viewpoint, or hypothesis branch
+TRIA keeps all three hypotheses alive. Its next question is practical. **Which measurement can rule out the most candidates for its cost, even if the reading is as ambiguous as possible?**
 
-## Why
+[**Download the interactive demo**](https://raw.githubusercontent.com/DAI-TRIA/TRIA-5D/main/observe/TRIA-5D-Observe-Demo.html) · [**Download the reproduction ZIP**](https://github.com/DAI-TRIA/TRIA-5D/raw/refs/heads/main/observe/TRIA-5D-Observe-v1.2.zip) · [Results and corrections](experiments/RESULTS.md)
 
-Comparison is not collapsed into one scalar. Equality, direction, magnitude
-and sign are kept separate, and **missing**, **valid zero** and **conflict**
-remain distinct. *Hold* is a first-class state: the machine can decide that
-it does not know, and what information would let it decide.
+## Try three readings
 
-## Current state (draft)
+Save the HTML and open it locally. It runs offline in English and Japanese. Each sensor starts again with all three hypotheses. The animation illustrates the shared motion in slow time. The demo uses one fixed snapshot.
 
-- 4D machine (Tetra-4D): 552-byte state, zero external crates,
-  10,000,000-tick differential tests, fault-injection rollback verified.
-- Formal proofs: 105 Lean 4 theorems (no `sorry`, no custom axioms,
-  no `native_decide`), including observational equivalence of compressed
-  and reference memory, and hypothesis-axis theorems.
-- World-model experiments: ternary representation-space prediction,
-  hypothesis generation converging to unknown physical parameters,
-  identifiability hold, and automatic observation selection.
+| Sensor | Reading | Candidates left | Decision |
+|---|---:|---|---|
+| Angle | 0.64 rad | A · B · C | Hold |
+| Height above the lowest point | 15 cm | A · B | Hold |
+| Horizontal position | 61 cm | B | Adopt B |
 
-This repository is a working draft. See `docs/DESIGN.md` and
-`experiments/RESULTS.md`.
+Move the position slider to **90 cm**. All three predictions fail. That is a conflict, a reason to check calibration or the candidate set. [See the intervals](observe/results/toy.csv).
 
-## License
+## What the fifth axis does
 
-Apache License 2.0. Research and architecture direction: DAI-TRIA.
-AI assistance (ChatGPT, Gemini, Muse, Dots) used extensively under
-human direction.
+XYZ describe space, T tracks time, and the fifth axis S indexes competing explanations of the **same instant**. A hypothesis can be rejected, held or adopted. [Design and research lineage](docs/DESIGN.md)
+
+For each sensor, find the largest number of prediction intervals that overlap at any reading. Subtract this from the candidate count and divide by the sensor cost. This specializes [cost-sensitive active learning](https://arxiv.org/abs/1002.3345) to bounded interval responses. The contribution is the connection between that rule, ternary decisions and a machine-checked interval calculation.
+
+## What passed, and where it breaks
+
+| Evidence | Result |
+|---|---|
+| [Lean 4.14.0](observe/axioms.log) | **28 Observe theorems** covering interval search, guaranteed reduction per cost and conditional truth retention |
+| [Unit changes](observe/log) | Among 512 transformations the raw choice changed 240 times. Both scaled policies stayed unchanged. |
+| [25 hypotheses, 8 snapshots](observe/results/trees.csv) | The one-step guarantee policy matched the optimal worst-case tree cost at **6 of 8** snapshots. |
+| [Bounded errors](observe/results/summary.csv) | All three policies identified the truth in all 8,000 synthetic trials each. Normalized spread had slightly lower mean cost than guaranteed reduction (3.246 vs 3.259). |
+| [Twice the assumed error bound](observe/results/stress.csv) | The guarantee policy made **1,005 wrong adoptions** in 8,000 trials. Its correctness depends on coverage and valid bounds. |
+
+The separate MUSE audit checked 105 theorems across TRIA, including five on the hypothesis axis. [Audit scope](observe/AUDIT.md) explains the distinction. The counts are separate. Neither suite verifies a complete learned world model or a physical sensor system.
+
+## Reproduce
+
+Use Lean 4.14.0 with Std, CPython 3.12.16 and Linux command-line tools. No Python dependencies are required for the experiments.
+
+```sh
+cd observe
+sh verify.sh
+```
+
+[Verification guide](observe/README.md) · [Benchmark](observe/study.py) · [Paired comparisons](observe/paired.py) · [Figure source](assets/pendulums.py)
+
+Research preprint · DAI-TRIA · 2027-01-01 · No external peer review. [License](LICENSE)
+
+Research direction by DAI-TRIA with AI assistance from ChatGPT, Gemini, MUSE and Dots.

@@ -1,0 +1,17 @@
+Fixed 12, all fine states known: 52.38%
+Fixed 12, all fine states known: 54.43%
+off mean 0.00111161 choice 9.8 added []
+held mean 0.00111161 choice 9.8 added [9.55]
+top2 mean 0.000316231 choice 9.700390625 added [9.55, 9.675, 9.7375, 9.70625, 9.690625, 9.6984375, 9.70234375, 9.700390625, 9.6994140625, 9.69990234375]
+separate angle 0.0 0.0
+separate omega 0.0 0.0
+separate v 2.047379 204.74
+separate x 1.055725 211.14
+separate y 0.807639 80.76
+separate period 0.0 0.0
+paired angle 0.0 0.0
+paired omega 0.0 0.0
+paired v 1.825917 182.59
+paired x 1.060989 212.2
+paired y 0.84903 84.9
+paired period 0.0 0.0
