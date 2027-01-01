@@ -1,10 +1,20 @@
-# TRIA-5D · 次に、何を測るか。
+# TRIA-5D  ·  計算を途中で止めたら、答えは変わるか？
 
-## 形式検証 · 数学増補独立論文 v1.1
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25861514.svg)](https://doi.org/10.5281/zenodo.25861514)  **形式検証 v1.2** · [English](README.md) · [再現手順](formal-verification/v1.2/) · [Observe](#observe)
 
-[日本語論文（PDF）](formal-verification/TRIA-5D-Formal-Verification-v1.1-JA.pdf) · [English paper (PDF)](formal-verification/TRIA-5D-Formal-Verification-v1.1-EN.pdf) · [定理台帳](formal-verification/THEOREM-LEDGER.tsv) · [選定数学モデルの再現ZIP](formal-verification/TRIA-5D-Formal-Verification-v1.1.zip) · [SHA-256](formal-verification/SHA256SUMS.txt)
+[English PDF](formal-verification/v1.2/TRIA-5D-Formal-Verification-v1.2-EN-DOI.pdf) · [日本語 PDF](formal-verification/v1.2/TRIA-5D-Formal-Verification-v1.2-JA-DOI.pdf) · [Lean 4.14.0](formal-verification/v1.2/TRIA-5D-Formal-Verification-v1.2-Lean.zip) · [Zenodo ↗](https://zenodo.org/records/25861514)
 
-日英各17頁の独立論文です。型付き信号と第5軸、整数RCの保存則と限定条件の零デッドバンド、有限記録の可逆性・チャンク索引、仮説・観測の条件付き保証を、定義・定理・証明概略・反例・台帳で説明します。提供されたLean 4.14.0実行ログは **Compute5Dの166宣言**（全体 **259宣言**、別研究4Dの93宣言を含む）を記録しています。配布再現資料は3モジュールの **119宣言の数学モデル** と該当公理ログに限定します。宣言数には補助補題があり、実装全体の検証量を意味しません。原ソースと提供実行記録を照合済みですが、監査環境でLean再実行およびRustバイナリとの同値性検証は未実施です。実用の**5D演算ユニット本体・実装コードは非公開**です。Observe v1.2と既存体験デモは別研究として維持します。
+任意の有限階層で、計算をどこで区切っても、有効なチェックポイントから復元すれば**最終状態と各ステップの観測列が一致**します。観測するのはルートの値と資源の累積使用量です。
+
+![予算1でコスト2の処理が失敗し、次のコスト1の処理でルート値が7になる。中断しても観測列は同じ。](formal-verification/v1.2/trace.svg)
+
+**予算が足りなくても、次の処理は動く？** このモデルでは動きます。予算1でコスト2の処理に失敗しても、次のコスト1の処理は実行できます。停止を強制するには、実行側で次の処理を止める仕組みが要ります。 [Boundary.lean](formal-verification/v1.2/Boundary.lean)
+
+Lean 4で再検証した **475宣言** は、4Dの93件、5Dの166件、階層モデルの216件です。補題・反例を含み、Rust実装全体の正しさは保証しません。 [宣言台帳](formal-verification/v1.2/THEOREM-LEDGER.tsv) · [v1.1](formal-verification/)
+
+## Observe
+
+次に、何を測るか。
 
 **Observe v1.2** · [English](README.md) · [日本語論文](observe/TRIA-5D-Observe-v1.2-JA.pdf) · [英語論文](observe/TRIA-5D-Observe-v1.2-EN.pdf) · [Lean 4で検証した28定理](observe/Observe.lean)
 

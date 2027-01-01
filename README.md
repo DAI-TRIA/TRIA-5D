@@ -1,10 +1,20 @@
-# TRIA-5D · What should we measure next?
+# TRIA-5D  ·  Can we pause a computation without changing its answer?
 
-## Formal verification · expanded mathematical paper v1.1
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25861514.svg)](https://doi.org/10.5281/zenodo.25861514)  **Formal verification v1.2** · [日本語](README.ja.md) · [Reproduce](formal-verification/v1.2/) · [Observe](#observe)
 
-[English paper (PDF)](formal-verification/TRIA-5D-Formal-Verification-v1.1-EN.pdf) · [日本語論文 (PDF)](formal-verification/TRIA-5D-Formal-Verification-v1.1-JA.pdf) · [Theorem ledger](formal-verification/THEOREM-LEDGER.tsv) · [Selected mathematical reproduction ZIP](formal-verification/TRIA-5D-Formal-Verification-v1.1.zip) · [SHA-256](formal-verification/SHA256SUMS.txt)
+[English PDF](formal-verification/v1.2/TRIA-5D-Formal-Verification-v1.2-EN-DOI.pdf) · [日本語 PDF](formal-verification/v1.2/TRIA-5D-Formal-Verification-v1.2-JA-DOI.pdf) · [Lean 4.14.0](formal-verification/v1.2/TRIA-5D-Formal-Verification-v1.2-Lean.zip) · [Zenodo ↗](https://zenodo.org/records/25861514)
 
-This independent 17-page-per-language paper describes typed signal/axis definitions, integer RC conservation and a restricted zero-deadband theorem, reversible finite records, chunk/index correctness, hypotheses and limits, with theorem conditions, derivations, counterexamples and a declaration ledger. The provided Lean 4.14.0 execution log records **166 Compute5D declarations** (of **259** project-wide, including 93 earlier 4D declarations). The distributed subset contains **119 mathematical-model declarations** across three modules and their matching axiom lines. These are declaration-line counts, including supporting lemmas, not claims of verified implementation coverage. Source and supplied execution evidence were checked; independent Lean re-execution in our audit environment and Rust-binary conformance remain unverified. The operational **5D Compute unit and its implementation are not distributed**. Observe v1.2 and its existing demonstration remain a separate study.
+At any finite depth, split a program into any number of finite segments. If each checkpoint restores the saved configuration exactly, **both the final state and the full observation trace match** the continuous run. Each observation records the root value and cumulative resource use.
+
+![With budget one, the first step costs two and fails. The next costs one and adds seven. Both traces match.](formal-verification/v1.2/trace.svg)
+
+**Can a step run after the budget check fails?** Yes. With one unit left, a two-unit action fails, but the next one-unit action can still run. A scheduler that must enforce suspension needs to block dispatch explicitly. [Boundary.lean](formal-verification/v1.2/Boundary.lean)
+
+**475 declarations rechecked in Lean 4** cover Tetra4D (93), Compute5D (166) and Hierarchy (216), including lemmas and counterexamples. The proofs cover abstract models. Rust conformance remains open. [Ledger](formal-verification/v1.2/THEOREM-LEDGER.tsv) · [v1.1](formal-verification/)
+
+## Observe
+
+What should we measure next?
 
 **Observe v1.2** · [日本語で読む](README.ja.md) · [English paper](observe/TRIA-5D-Observe-v1.2-EN.pdf) · [日本語論文](observe/TRIA-5D-Observe-v1.2-JA.pdf) · [Lean 4 · 28 theorems](observe/Observe.lean)
 

@@ -1,4 +1,10 @@
-# TRIA 5D Formal Verification v1.1
+# TRIA 5D · Formal verification
+
+**[v1.2 · 475 Lean declarations / 475宣言と再現手順](v1.2/)** · [Zenodo](https://zenodo.org/records/25861514)
+
+---
+
+## Archive / 旧版 · v1.1
 
 Independent mathematical preprint / 独立形式検証論文。
 
