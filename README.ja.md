@@ -1,5 +1,7 @@
 # TRIA-5D  ·  計算を途中で止めたら、答えは変わるか？
 
+世界モデルの構築を支える数理演算アーキテクチャ。
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25861514.svg)](https://doi.org/10.5281/zenodo.25861514)  **形式検証 v1.2** · [English](README.md) · [再現手順](formal-verification/v1.2/) · [Observe](#observe)
 
 [English PDF](formal-verification/v1.2/TRIA-5D-Formal-Verification-v1.2-EN-DOI.pdf) · [日本語 PDF](formal-verification/v1.2/TRIA-5D-Formal-Verification-v1.2-JA-DOI.pdf) · [Lean 4.14.0](formal-verification/v1.2/TRIA-5D-Formal-Verification-v1.2-Lean.zip) · [Zenodo ↗](https://zenodo.org/records/25861514)

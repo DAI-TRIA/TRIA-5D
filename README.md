@@ -1,5 +1,7 @@
 # TRIA-5D  ·  Can we pause a computation without changing its answer?
 
+A mathematical computing architecture for world models.
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25861514.svg)](https://doi.org/10.5281/zenodo.25861514)  **Formal verification v1.2** · [日本語](README.ja.md) · [Reproduce](formal-verification/v1.2/) · [Observe](#observe)
 
 [English PDF](formal-verification/v1.2/TRIA-5D-Formal-Verification-v1.2-EN-DOI.pdf) · [日本語 PDF](formal-verification/v1.2/TRIA-5D-Formal-Verification-v1.2-JA-DOI.pdf) · [Lean 4.14.0](formal-verification/v1.2/TRIA-5D-Formal-Verification-v1.2-Lean.zip) · [Zenodo ↗](https://zenodo.org/records/25861514)
