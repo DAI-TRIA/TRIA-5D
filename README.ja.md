@@ -48,6 +48,14 @@ HTMLを保存し、ブラウザで開いてください。日英切替対応で�
 
 [費用つき能動学習の先行研究](https://arxiv.org/abs/1002.3345)との対応、区間計算と三値判定の接続、Leanの証明範囲を論文20〜22頁にまとめました。
 
+## JEPAとの関係
+
+JEPA（Joint-Embedding Predictive Architecture）は、観測データから内部表現と予測器を学習する研究です。[I-JEPA（2023年）](https://arxiv.org/abs/2301.08243)は画像の見えない領域の潜在表現を予測し、[V-JEPA（2024年）](https://ai.meta.com/research/publications/revisiting-feature-prediction-for-learning-visual-representations-from-video/)は動画の特徴予測によって学習します。[V-JEPA 2（2025年）](https://arxiv.org/abs/2506.09985)では、物理世界での計画に向けた行動条件付き予測も研究しています。
+
+TRIA-5Dが研究するのは異なる層です。数学的に明示された状態と演算、同一時点の複数仮説、観測の予測区間、三値判定（棄却・保留・採用）、中断・復元時の整合性を扱います。公開した[形式モデル](formal-verification/v1.2/)と[Observe研究](observe/)は、それぞれ明示された仮定の下で性質を検証しています。
+
+両者は相補的な研究課題であり、同種のモデルの性能比較ではありません。JEPAとの直接比較試験や予測性能の優越は主張せず、TRIA-5Dの公開成果は学習済み世界モデルの完成を示すものではありません。
+
 ## 何を確認できたか
 
 - [Observeの28定理](observe/axioms.log)で、有限探索の正確性、費用あたりの保証、真の仮説が残る条件を検査しました。MUSEの105定理は別体系で、うち5件が5D仮説軸です。件数は合算していません。

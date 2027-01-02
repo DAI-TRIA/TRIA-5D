@@ -46,6 +46,14 @@ XYZ describe space, T tracks time, and the fifth axis S indexes competing explan
 
 For each sensor, find the largest number of prediction intervals that overlap at any reading. Subtract this from the candidate count and divide by the sensor cost. This specializes [cost-sensitive active learning](https://arxiv.org/abs/1002.3345) to bounded interval responses. The contribution is the connection between that rule, ternary decisions and a machine-checked interval calculation.
 
+## Relation to JEPA
+
+JEPA (Joint-Embedding Predictive Architecture) studies how to learn representations and predictors from observations. [I-JEPA (2023)](https://arxiv.org/abs/2301.08243) predicts latent representations of unseen image regions. [V-JEPA (2024)](https://ai.meta.com/research/publications/revisiting-feature-prediction-for-learning-visual-representations-from-video/) learns by predicting video features; [V-JEPA 2 (2025)](https://arxiv.org/abs/2506.09985) also studies action-conditioned prediction for physical planning.
+
+TRIA-5D studies a different layer: explicit mathematical state and computation, competing hypotheses at the same time, predicted observation intervals, ternary decisions (reject/hold/adopt), and checkpoint consistency. The published [formal models](formal-verification/v1.2/) and [Observe study](observe/) examine specified properties under their stated assumptions.
+
+These are complementary research questions, not a like-for-like model comparison. No direct benchmark against JEPA or claim of superior predictive performance is made; the published TRIA-5D results do not establish a complete learned world model.
+
 ## What passed, and where it breaks
 
 | Evidence | Result |
